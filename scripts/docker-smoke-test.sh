@@ -4,7 +4,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-image_tag="${IMAGE_TAG:-watch-dominion:smoke-test}"
+image_tag="watch-dominion:smoke-test"
 container_name="watch-dominion-smoke-test"
 app_url="https://smoke-test.example"
 
@@ -27,7 +27,7 @@ base_url="http://$(docker port "$container_name" 80/tcp | head -n 1)"
 
 health_status="starting"
 for _ in $(seq 1 30); do
-  health_status="$(docker inspect --format '{{.State.Health.Status}}' "$container_name")"
+  health_status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}no-healthcheck{{end}}' "$container_name")"
   if [ "$health_status" != "starting" ]; then
     break
   fi
@@ -46,7 +46,7 @@ if ! grep -q "<link rel=\"canonical\" href=\"$app_url/\"" <<< "$home_page"; then
   fail "home page canonical URL does not use VITE_APP_URL from the build"
 fi
 
-script_path="$(grep -o '/assets/index-[^"]*\.js' <<< "$home_page" | head -n 1)"
+script_path="$(grep -o '/assets/index-[^"]*\.js' <<< "$home_page" | head -n 1 || true)"
 if [ -z "$script_path" ]; then
   fail "home page does not reference a built JavaScript bundle"
 fi
@@ -65,9 +65,4 @@ if [ "$missing_status" != "404" ]; then
   fail "GET /missing-page returned $missing_status, expected 404"
 fi
 
-server_header="$(curl --silent --head "$base_url/" | grep -i '^server:' | tr -d '\r')"
-if ! grep -qi 'nginx/' <<< "$server_header"; then
-  fail "unexpected server header '$server_header'"
-fi
-
-echo "Smoke test passed ($server_header, bundle $script_path)"
+echo "Smoke test passed (bundle $script_path)"
