@@ -59,12 +59,6 @@ describe("page metadata", () => {
       "Dominion",
     );
   });
-
-  it("marks the document language", () => {
-    render(<App />);
-
-    expect(document.documentElement.lang).toBe("en");
-  });
 });
 
 describe("share", () => {
@@ -109,7 +103,7 @@ describe("share", () => {
   });
 });
 
-describe("individuen link", () => {
+describe("browser language", () => {
   const renderWithLanguage = async (language: string) => {
     vi.resetModules();
     Object.defineProperty(navigator, "language", {
@@ -121,14 +115,21 @@ describe("individuen link", () => {
     render(<LocalizedApp />);
   };
 
-  it("shows for German browsers", async () => {
+  it("shows the Individuen link for German browsers", async () => {
     await renderWithLanguage("de-AT");
 
     const link = screen.getByRole("link", { name: "Individuen" });
     expect(link.getAttribute("href")).toBe("https://www.individuen.org");
   });
 
-  it("stays hidden for other languages", async () => {
+  it("keeps the page marked as English, like its text", async () => {
+    document.documentElement.lang = "en";
+    await renderWithLanguage("de-AT");
+
+    expect(document.documentElement.lang).toBe("en");
+  });
+
+  it("hides the Individuen link for other languages", async () => {
     await renderWithLanguage("en-GB");
 
     expect(screen.queryByRole("link", { name: "Individuen" })).toBeNull();

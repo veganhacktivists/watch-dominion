@@ -91,10 +91,6 @@ function App() {
     [],
   );
 
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
-
   // Fetch stats on page load.
   useEffect(() => {
     fetch("https://visitors.watchdominion.org")
@@ -142,6 +138,7 @@ function App() {
         <div className="mx-auto w-full max-w-5xl px-3">
           <div className="relative aspect-video w-full">
             <iframe
+              key={embedUrl}
               title="Dominion documentary player"
               width="100%"
               height="100%"
@@ -357,7 +354,7 @@ function App() {
                 as="externalLink"
                 variant="secondary"
                 className="group mt-6"
-                href="https://www.netflix.com/id-en/title/80174177"
+                href="https://www.netflix.com/title/80174177"
                 data-click="redirect-what-the-health"
               >
                 <span className="mr-6">What The Health</span>
