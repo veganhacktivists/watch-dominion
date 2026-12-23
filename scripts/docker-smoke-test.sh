@@ -55,6 +55,16 @@ if [ "$script_type" != "200 application/javascript" ]; then
   fail "GET $script_path returned '$script_type'"
 fi
 
+cache_control() {
+  curl --silent --output /dev/null --write-out '%header{cache-control}' "$base_url$1"
+}
+if [ "$(cache_control /)" != "no-cache" ]; then
+  fail "GET / has no 'no-cache' header"
+fi
+if [ "$(cache_control "$script_path")" != "public, max-age=31536000, immutable" ]; then
+  fail "GET $script_path has no long cache header"
+fi
+
 robots_status="$(curl --silent --output /dev/null --write-out '%{http_code}' "$base_url/robots.txt")"
 if [ "$robots_status" != "200" ]; then
   fail "GET /robots.txt returned $robots_status"
